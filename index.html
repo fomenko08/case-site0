@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Mobile 3D Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Предупреждение */
+#warning {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  color: red;
+  font-size: 13px;
+  font-family: Arial;
+}
+
+/* Джойстик */
+#joystick {
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  width: 120px;
+  height: 120px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 50%;
+}
+
+#stick {
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  width: 40px;
+  height: 40px;
+  background: yellow;
+  border-radius: 50%;
+}
+
+/* Кнопки камеры */
+#cameraButtons {
+  position: absolute;
+  bottom: 40px;
+  right: 20px;
+}
+
+.camBtn {
+  display: block;
+  margin-bottom: 10px;
+  padding: 10px 15px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  font-size: 14px;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="joystick">
+  <div id="stick"></div>
+</div>
+
+<div id="cameraButtons">
+  <div class="camBtn" onclick="firstPerson=true">1st</div>
+  <div class="camBtn" onclick="firstPerson=false">3rd</div>
+</div>
+
+<div id="warning">
+  При виході з гри ваші досягнення не будуть збережені
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+<script>
+/* SCENE */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+/* LIGHT */
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(5,10,5);
+scene.add(light);
+
+/* GROUND */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(200,200),
+  new THREE.MeshStandardMaterial({color:0x2ecc71})
+);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+/* PLAYER */
+const player = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.5,1),
+  new THREE.MeshStandardMaterial({color:0xffff00})
+);
+player.position.y = 1;
+scene.add(player);
+
+/* CAMERA MODE */
+let firstPerson = false;
+
+/* JOYSTICK LOGIC */
+const joystick = document.getElementById("joystick");
+const stick = document.getElementById("stick");
+
+let joyX = 0;
+let joyY = 0;
+let active = false;
+
+joystick.addEventListener("touchstart", e => {
+  active = true;
+});
+
+document.addEventListener("touchend", () => {
+  active = false;
+  joyX = joyY = 0;
+  stick.style.left = "40px
